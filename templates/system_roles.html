@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>用户权限管理 (权限调度)</h2>
+</div>
+
+<div class="card p-4 mb-5">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>用户名</th>
+                <th>真实姓名</th>
+                <th>当前角色</th>
+                <th>修改权限与核验实名</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for user in users %}
+            <tr>
+                <td>{{ user.id }}</td>
+                <td>{{ user.username }}</td>
+                <td>{{ user.real_name or 'NONE' }}</td>
+                <td>
+                    <span class="badge bg-dark">{{ user.role }}</span>
+                </td>
+                <td>
+                    <form method="POST" class="d-flex gap-2 align-items-center">
+                        <input type="hidden" name="action" value="update_role">
+                        <input type="hidden" name="user_id" value="{{ user.id }}">
+
+                        <input type="text" name="real_name" value="{{ user.real_name if user.real_name else '' }}" placeholder="填写真实姓名" class="form-control form-control-sm" style="width: 120px;">
+
+                        <select name="role" class="form-select form-select-sm" style="width: 120px;">
+                            <option value="user" {% if user.role == 'user' %}selected{% endif %}>普通员工</option>
+                            <option value="admin" {% if user.role == 'admin' %}selected{% endif %}>管理员</option>
+                            <option value="superadmin" {% if user.role == 'superadmin' %}selected{% endif %}>系统管理员</option>
+                        </select>
+                        <button class="btn btn-dark btn-sm">修改并核验</button>
+                    </form>
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

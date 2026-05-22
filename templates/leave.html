@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="mb-5">
+    <h2 class="fw-bold mb-0">考勤管理中心</h2>
+    <p class="text-muted small">休假申请与全员出勤状态追踪。</p>
+</div>
+
+{% if current_user.role == 'user' %}
+<div class="card border-0 mb-5 p-4 bg-white shadow-sm">
+    <form method="POST" class="row g-4 align-items-end">
+        <div class="col-md-3">
+            <label class="small fw-bold text-muted text-uppercase mb-2 d-block">起始日期</label>
+            <input type="date" name="start_date" class="form-control border-0 bg-light" required>
+        </div>
+        <div class="col-md-3">
+            <label class="small fw-bold text-muted text-uppercase mb-2 d-block">结束日期</label>
+            <input type="date" name="end_date" class="form-control border-0 bg-light" required>
+        </div>
+        <div class="col-md-4">
+            <label class="small fw-bold text-muted text-uppercase mb-2 d-block">请假事由</label>
+            <input type="text" name="reason" class="form-control border-0 bg-light" placeholder="简述申请原因..." required>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-premium w-100">提交申请</button>
+        </div>
+    </form>
+</div>
+{% endif %}
+
+<div class="table-responsive">
+    <table class="table align-middle">
+        <thead class="small text-muted text-uppercase">
+            <tr><th>申请人</th><th>请假周期</th><th>当前状态</th><th>审批反馈</th></tr>
+        </thead>
+        <tbody>
+            {% for lv in leaves %}
+            <tr style="border-bottom: 1px solid #f8f8f8;">
+                <td class="py-4">
+                    <div class="fw-bold">{{ lv.applicant_name }}</div>
+                    <div class="small text-muted">{{ lv.reason }}</div>
+                </td>
+                <td class="small">{{ lv.start_date }} <span class="mx-1 text-muted">至</span> {{ lv.end_date }}</td>
+                <td>
+                    {# --- 状态显示核心修改 --- #}
+                    {% if lv.status == '已通过' %}
+                        <span class="badge rounded-pill bg-success text-white px-3 py-2 fw-normal">
+                            <i data-lucide="check-circle" class="size-14 me-1"></i> 已通过
+                        </span>
+                    {% elif lv.status == '待审批' %}
+                        <span class="badge rounded-pill bg-warning text-dark px-3 py-2 fw-normal">
+                            <i data-lucide="clock" class="size-14 me-1"></i> 待处理
+                        </span>
+                    {% elif lv.status == '已拒绝' or lv.status == '未通过' %}
+                        <span class="badge rounded-pill bg-danger text-white px-3 py-2 fw-normal">
+                            <i data-lucide="x-circle" class="size-14 me-1"></i> 未通过
+                        </span>
+                    {% else %}
+                        <span class="badge rounded-pill bg-light text-muted border px-3 py-2 fw-normal">{{ lv.status }}</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if lv.status == '待审批' and current_user.role == 'admin' %}
+                    <form method="POST" class="d-flex gap-2">
+                        <input type="hidden" name="leave_id" value="{{ lv.id }}">
+                        <input type="text" name="remark" class="form-control form-control-sm border-0 bg-light" placeholder="审批备注">
+                        <button name="action" value="approve" class="btn btn-sm btn-dark px-3">通过</button>
+                        <button name="action" value="reject" class="btn btn-sm btn-outline-secondary">拒绝</button>
+                    </form>
+                    {% else %}
+                        <span class="small text-muted">{{ lv.admin_remark or '等待审核中' }}</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

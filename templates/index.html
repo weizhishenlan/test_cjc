@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="py-4">
+
+    <header class="mb-5">
+
+        <h1 class="display-6 fw-bold mb-2">
+            欢迎回来，{{ user.real_name or user.username }}
+        </h1>
+
+        <p class="text-muted">
+            您的工作空间已准备就绪，开启高效的一天。
+        </p>
+
+    </header>
+
+    <div class="card border-0 shadow-sm p-4 mb-5" style="background-color: #fafafa; border-left: 4px solid var(--spa-accent) !important;">
+        <div class="d-flex align-items-center mb-3">
+            <i data-lucide="clipboard-list" class="me-2 text-dark" style="width: 20px; height: 20px;"></i>
+            <h5 class="fw-bold mb-0" style="font-size: 1.1rem;">系统工作待办与最新进展提醒</h5>
+        </div>
+        {% if todos %}
+            <div class="row g-2">
+                {% for todo in todos %}
+                    <div class="col-12">
+                        <div class="p-3 bg-white rounded shadow-sm border d-flex align-items-center gap-3 card-row">
+                            <span class="badge bg-danger-subtle text-danger border px-2 py-1 small" style="font-size: 0.75rem;">
+                                {{ todo.tag }}
+                            </span>
+                            <div class="text-dark small flex-grow-1 fw-semibold">{{ todo.content }}</div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="text-muted small mb-0">💡 暂无未处理的紧急事务，所有工作进展顺利！</p>
+        {% endif %}
+    </div>
+
+    <div class="row g-4">
+
+        {% if user.role == 'superadmin' %}
+            {% set admin_modules = [
+                {
+                    'url': 'main.system_logs',
+                    'icon': 'file-clock',
+                    'label': '系统日志',
+                    'hash': ''
+                },
+                {
+                    'url': 'main.system_roles',
+                    'icon': 'shield-alert',
+                    'label': '权限调度',
+                    'hash': ''
+                },
+                {
+                    'url': 'main.backup_data',
+                    'icon': 'database',
+                    'label': '核心数据备份',
+                    'hash': ''
+                },
+                {
+                    'url': 'main.system_passwords',
+                    'icon': 'key',
+                    'label': '账密管理',
+                    'hash': ''
+                }
+            ] %}
+
+            {% for mod in admin_modules %}
+            <div class="col-6 col-lg-3">
+                <a href="{{ url_for(mod.url) }}{{ mod.hash }}" class="text-decoration-none">
+                    <div class="card h-100 p-4 border-0 text-center hover-up">
+                        <div class="mb-3 text-dark opacity-75">
+                            <i data-lucide="{{ mod.icon }}" style="width: 32px; height: 32px;"></i>
+                        </div>
+                        <h6 class="fw-bold text-dark mb-0">
+                            {{ mod.label }}
+                        </h6>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+
+        {% else %}
+            {% set modules = [
+
+                {
+                    'url': 'main.employee',
+                    'icon': 'users',
+                    'label': '员工管理'
+                        if user.role in ['admin', 'superadmin']
+                        else '个人资料'
+                },
+
+                {
+                    'url': 'main.leave',
+                    'icon': 'calendar-off',
+                    'label': '考勤申请'
+                },
+
+                {
+                    'url': 'main.notice',
+                    'icon': 'bell',
+                    'label': '通知公告'
+                },
+
+                {
+                    'url': 'main.document',
+                    'icon': 'file-text',
+                    'label': '公文中心'
+                }
+
+            ] %}
+
+            {% for mod in modules %}
+            <div class="col-6 col-lg-3">
+                <a href="{{ url_for(mod.url) }}" class="text-decoration-none">
+                    <div class="card h-100 p-4 border-0 text-center hover-up">
+                        <div class="mb-3 text-dark opacity-75">
+                            <i data-lucide="{{ mod.icon }}" style="width: 32px; height: 32px;"></i>
+                        </div>
+                        <h6 class="fw-bold text-dark mb-0">
+                            {{ mod.label }}
+                        </h6>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        {% endif %}
+
+    </div>
+
+</div>
+
+
+<style>
+
+.hover-up:hover {
+
+    transform: translateY(-5px);
+
+    box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+
+    border: 1px solid #ddd !important;
+
+    transition: all 0.3s;
+
+}
+
+</style>
+
+{% endblock %}

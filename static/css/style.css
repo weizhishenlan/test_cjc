@@ -1,0 +1,17 @@
+body {
+    background-color: var(--spa-bg);
+    color: var(--spa-text);
+    /* 優化中文字體渲染 */
+    font-family: "PingFang TC", "Heiti TC", "Microsoft JhengHei", -apple-system, sans-serif;
+    letter-spacing: 0.02em;
+}
+
+.badge {
+    font-weight: 500;
+    padding: 0.5em 0.8em;
+}
+
+/* 針對中文排版的行高微調 */
+p, .leading-relaxed {
+    line-height: 1.7;
+}

@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-end mb-5">
+    <div>
+        <h2 class="fw-bold mb-0">{{ '公文档案管理' if current_user.role == 'admin' else '公文审批进度' }}</h2>
+        <p class="text-muted small">管理与审阅公司内部行政指令。</p>
+    </div>
+</div>
+
+{% if current_user.role == 'user' %}
+<div class="card mb-5 border-0 bg-white shadow-sm p-2">
+    <div class="card-body">
+        <form method="POST" class="row g-3 align-items-center">
+            <div class="col-md-3">
+                <input type="text" name="title" class="form-control border-0 bg-light" placeholder="公文标题" required>
+            </div>
+            <div class="col-md-2">
+                <select name="doc_type" class="form-select border-0 bg-light">
+                    <option value="Report">工作报告</option>
+                    <option value="Plan">项目计划</option>
+                </select>
+            </div>
+            <div class="col-md-5">
+                <input type="text" name="content" class="form-control border-0 bg-light" placeholder="详情描述..." required>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-premium w-100">提交公文</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+<div class="table-responsive">
+    <table class="table align-middle" style="border-collapse: separate; border-spacing: 0 10px;">
+        <thead>
+            <tr class="text-muted small text-uppercase">
+                <th class="border-0 px-4">公文类型</th>
+                <th class="border-0">标题与详情</th>
+                <th class="border-0">起草人</th>
+                <th class="border-0 text-center">当前状态</th>
+                <th class="border-0 text-end px-4">操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for d in docs %}
+            <tr class="bg-white card-row shadow-sm" style="border-radius: 8px;">
+                <td class="px-4"><span class="badge bg-light text-dark fw-normal border">{{ '工作报告' if d.doc_type == 'Report' else '项目计划' }}</span></td>
+                <td>
+                    <div class="fw-bold">{{ d.title }}</div>
+                    <div class="small text-muted">{{ d.content[:40] }}...</div>
+                </td>
+                <td class="small">{{ d.author_name }}</td>
+                <td class="text-center">
+                    {# --- 状态显示核心修改 --- #}
+                    {% if d.status == '已通过' %}
+                        <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 fw-semibold">
+                            <i data-lucide="shield-check" class="size-14 me-1"></i> 已通过
+                        </span>
+                    {% elif d.status == '待审批' or d.status == '待处理' %}
+                        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-3 py-2 fw-semibold">
+                            <i data-lucide="alert-circle" class="size-14 me-1"></i> 待处理
+                        </span>
+                    {% elif d.status == '未通过' or d.status == '已拒绝' %}
+                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-2 fw-semibold">
+                            <i data-lucide="slash" class="size-14 me-1"></i> 未通过
+                        </span>
+                    {% else %}
+                        <span class="badge bg-light text-muted border px-3 py-2 fw-normal">{{ d.status }}</span>
+                    {% endif %}
+                </td>
+                <td class="text-end px-4">
+                    {% if current_user.role == 'admin' %}
+                        <form method="POST" class="d-inline-flex gap-2">
+                            <input type="hidden" name="doc_id" value="{{ d.id }}">
+                            <button name="action" value="approve" class="btn btn-sm btn-light border" title="通过审核"><i data-lucide="check" class="size-14"></i></button>
+                            <button name="action" value="delete" class="btn btn-sm btn-light text-danger border" onclick="return confirm('确认删除此文档吗？')" title="删除"><i data-lucide="trash-2" class="size-14"></i></button>
+                        </form>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

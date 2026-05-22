@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="mb-5">
+    <h2 class="fw-bold mb-0">公告中心</h2>
+    <p class="text-muted small">发布官方通讯与企业重要更新。</p>
+</div>
+
+{% if current_user.role == 'admin' %}
+<div class="card border-0 mb-5 p-4 shadow-sm bg-white">
+    <form method="POST">
+        <input type="hidden" name="action" value="add">
+        <div class="mb-3"><input type="text" name="title" class="form-control border-0 bg-light py-2" placeholder="公告标题" required></div>
+        <div class="mb-3"><textarea name="content" class="form-control border-0 bg-light" placeholder="详情内容..." rows="3" required></textarea></div>
+        <button type="submit" class="btn btn-dark px-4">发布通知</button>
+    </form>
+</div>
+{% endif %}
+
+<div class="row g-5">
+    {% for n in notices %}
+    <div class="col-md-6">
+        <article class="pb-4 border-bottom h-100">
+            <div class="d-flex justify-content-between align-items-center">
+                <time class="small text-muted text-uppercase tracking-widest">{{ n.create_time }}</time>
+
+                {% if current_user.role in ['admin', 'superadmin'] %}
+                <form method="POST" class="m-0" onsubmit="return confirm('确认要永久删除这条公告吗？');">
+                    <input type="hidden" name="action" value="delete">
+                    <input type="hidden" name="notice_id" value="{{ n.id }}">
+                    <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2" style="font-size: 0.8rem;">删除</button>
+                </form>
+                {% endif %}
+            </div>
+
+            <h4 class="fw-bold mt-2 mb-3">{{ n.title }}</h4>
+            <p class="text-secondary leading-relaxed small">{{ n.content }}</p>
+            <div class="d-flex align-items-center mt-4">
+                <span class="size-px bg-dark me-2" style="width: 20px; height: 1px;"></span>
+                <span class="small text-uppercase fw-bold opacity-50">行政部 签发</span>
+            </div>
+        </article>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>系统运行日志</h2>
+    <a href="{{ url_for('main.download_logs') }}" class="btn btn-primary">
+        下载系统日志 (CSV)
+    </a>
+</div>
+
+<div class="card p-4">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>操作用户</th>
+                <th>操作内容</th>
+                <th>时间</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for log in logs %}
+            <tr>
+                <td>{{ log.username }}</td>
+                <td>{{ log.action }}</td>
+                <td>{{ log.create_time }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-4">
+    <div class="card shadow border-0">
+      <div class="card-body p-4">
+        <h3 class="text-center mb-4">系统登录</h3>
+
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            {% for message in messages %}
+              <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <form method="POST">
+          <div class="mb-3">
+            <label class="form-label fw-bold">用户名</label>
+            <input type="text" class="form-control" name="username" placeholder="请输入您的账号" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-bold">密码</label>
+            <input type="password" class="form-control" name="password" placeholder="请输入密码" required>
+          </div>
+          <button type="submit" class="btn btn-primary w-100 py-2">登录</button>
+        </form>
+
+        <div class="text-center mt-3">
+            <a href="{{ url_for('main.reset_password_request') }}" class="text-decoration-none text-danger small">忘记密码？申请重置账号密码</a>
+        </div>
+
+        <div class="text-center mt-3">
+          <p class="text-muted small">新员工请先 <a href="{{ url_for('main.register') }}" class="text-decoration-none">点击注册账号</a></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
