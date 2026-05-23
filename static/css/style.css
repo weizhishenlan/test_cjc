@@ -1,17 +1,49 @@
+/* 全局 body 样式 */
 body {
-    background-color: var(--spa-bg);
-    color: var(--spa-text);
-    /* 優化中文字體渲染 */
-    font-family: "PingFang TC", "Heiti TC", "Microsoft JhengHei", -apple-system, sans-serif;
-    letter-spacing: 0.02em;
+    background-color: var(--spa-bg); /* 背景颜色 */
+    color: var(--spa-text);          /* 字体颜色 */
+    /* 优化中文字体渲染 */
+    font-family: "PingFang TC", "Heiti TC", "Microsoft JhengHei", -apple-system, "Segoe UI", sans-serif;
+    letter-spacing: 0.02em;          /* 字间距微调 */
+    margin: 0;
+    padding: 0;
+    -webkit-font-smoothing: antialiased; /* 优化 Mac 和 WebKit 浏览器的字体渲染 */
+    -moz-osx-font-smoothing: grayscale;  /* 优化 Firefox 字体显示 */
+    line-height: 1.7; /* 默认行高 */
 }
 
+/* 徽章样式 */
 .badge {
+    display: inline-block;
     font-weight: 500;
     padding: 0.5em 0.8em;
+    border-radius: 0.25em; /* 圆角微调 */
+    text-align: center;
+    vertical-align: middle;
+    background-color: var(--spa-badge-bg, #eee); /* 可自定义背景 */
+    color: var(--spa-badge-text, #333);          /* 可自定义文字颜色 */
 }
 
-/* 針對中文排版的行高微調 */
+/* 段落和中文排版微调 */
 p, .leading-relaxed {
-    line-height: 1.7;
+    margin: 0 0 1em 0; /* 段落间距 */
+    line-height: 1.7;  /* 行高微调，中文更舒适 */
+    word-break: break-word; /* 避免长单词或链接超出容器 */
+}
+
+/* 可选：针对链接样式优化 */
+a {
+    color: var(--spa-link, #3498db);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+/* 可选：图片自适应 */
+img {
+    max-width: 100%;
+    height: auto;
+    display: block;
 }

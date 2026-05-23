@@ -18,7 +18,8 @@ login_manager.login_view = 'main.login'
 
 @login_manager.user_loader
 def load_user(user_id):
-    return User.query.get(int(user_id))
+    # SQLAlchemy 2.x 推荐写法
+    return db.session.get(User, int(user_id))
 
 
 app.register_blueprint(bp)
